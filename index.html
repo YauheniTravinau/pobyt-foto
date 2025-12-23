@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фото на карту побыта | Автоматическая подготовка</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1>🪪 Автоподготовка фото для карты побыта</h1>
+    <p class="subtitle">Загрузите фото → Система автоматически подгонит под стандарты 35×45 мм</p>
+
+    <!-- Загрузка фото -->
+    <div class="upload-section">
+        <label for="upload" class="upload-btn">📁 Загрузите ваше фото</label>
+        <input type="file" id="upload" accept="image/*">
+        <p class="upload-hint">Система сама настроит размер головы, яркость и фон</p>
+    </div>
+
+    <!-- Превью -->
+    <div class="preview-wrapper">
+        <div class="preview-box">
+            <h3>📸 Исходное фото</h3>
+            <div class="canvas-container">
+                <canvas id="originalCanvas"></canvas>
+            </div>
+        </div>
+        <div class="arrow">➜</div>
+        <div class="preview-box">
+            <h3>✅ Готовое фото 35×45 мм</h3>
+            <div class="canvas-container">
+                <canvas id="finalCanvas"></canvas>
+                <div class="guide-overlay" id="guideOverlay"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Прогресс -->
+    <div class="progress-wrapper" id="progressWrapper">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="progress-text" id="progressText">0%</div>
+    </div>
+
+    <!-- Процесс обработки -->
+    <div class="auto-process" id="processSteps">
+        <div class="process-step" data-step="1">
+            <div class="step-icon">1</div>
+            <div class="step-text">
+                <strong>Автомасштабирование лица</strong>
+                <span>Голова: 70-80% высоты фото</span>
+            </div>
+        </div>
+        <div class="process-step" data-step="2">
+            <div class="step-icon">2</div>
+            <div class="step-text">
+                <strong>Коррекция яркости</strong>
+                <span>Оптимальная контрастность</span>
+            </div>
+        </div>
+        <div class="process-step" data-step="3">
+            <div class="step-icon">3</div>
+            <div class="step-text">
+                <strong>Выравнивание фона</strong>
+                <span>Светлый однородный фон</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Анализ -->
+    <div class="analysis" id="analysisResult">
+        <div class="welcome-message">
+            <h3>👋 Добро пожаловать!</h3>
+            <p>Загрузите ваше фото для автоматической подготовки по стандартам Воеводского управления.</p>
+            <div class="tip-box">
+                <strong>Совет:</strong> Используйте фото на светлом однородном фоне, сделанное с расстояния 1.5-2 метра.
+            </div>
+        </div>
+    </div>
+
+    <!-- Кнопки -->
+    <div class="controls">
+        <button id="downloadSingle" class="btn primary" disabled>⬇ Скачать готовое фото</button>
+        <button id="downloadSheet" class="btn secondary" disabled>🖨 Лист для печати (6 фото)</button>
+        <button id="redoBtn" class="btn outline">🔄 Обработать другое фото</button>
+    </div>
+
+    <!-- Стандарты -->
+    <div class="specs-card">
+        <h3>📏 Автоматически применяемые стандарты:</h3>
+        <div class="specs-grid">
+            <div class="spec-item">
+                <div class="spec-icon">📐</div>
+                <div class="spec-content">
+                    <strong>Размер</strong>
+                    <span>35 × 45 мм (413×531 пикс.)</span>
+                </div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-icon">👤</div>
+                <div class="spec-content">
+                    <strong>Размер головы</strong>
+                    <span>75% высоты фото (автонастройка)</span>
+                </div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-icon">🌈</div>
+                <div class="spec-content">
+                    <strong>Фон</strong>
+                    <span>Белый/светлый (автовыравнивание)</span>
+                </div>
+            </div>
+            <div class="spec-item">
+                <div class="spec-icon">⚙️</div>
+                <div class="spec-content">
+                    <strong>Разрешение</strong>
+                    <span>300 DPI (печать 10×15 см)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Советы по печати -->
+    <div class="printing-tips">
+        <h3>🖨️ Советы по распечатке фото</h3>
+        <p class="printing-intro">Чтобы получить идеальное фото для документов, правильно настройте принтер:</p>
+
+        <div class="printing-grid">
+            <div class="printing-card">
+                <div class="printing-header">
+                    <h4>📄 Для одного фото (35×45 мм)</h4>
+                    <div class="printing-badge">Рекомендовано</div>
+                </div>
+                <div class="printing-content">
+                    <div class="setting">
+                        <span class="setting-label">Бумага:</span>
+                        <span class="setting-value">A6 (100×148 мм)</span>
+                    </div>
+                    <div class="setting">
+                        <span class="setting-label">Настройка:</span>
+                        <span class="setting-value">"Подбор размера"</span>
+                    </div>
+                    <div class="setting">
+                        <span class="setting-label">Тип бумаги:</span>
+                        <span class="setting-value">Matte Photo Paper</span>
+                    </div>
+                    <div class="setting">
+                        <span class="setting-label">Масштаб:</span>
+                        <span class="setting-value">100%</span>
+                    </div>
+                    <div class="printing-note">
+                        ✅ Угловые метки "Г" помогут точно вырезать
+                    </div>
+                </div>
+            </div>
+
+            <div class="printing-card">
+                <div class="printing-header">
+                    <h4>📄 Для листа (6 фото на 10×15 см)</h4>
+                    <div class="printing-badge">Экономно</div>
+                </div>
+                <div class="printing-content">
+                    <div class="setting">
+                        <span class="setting-label">Бумага:</span>
+                        <span class="setting-value">10×15 см (4×6 дюймов)</span>
+                    </div>
+                    <div class="setting">
+                        <span class="setting-label">Настройка:</span>
+                        <span class="setting-value">"На всю страницу"</span>
+                    </div>
+                    <div class="setting">
+                        <span class="setting-label">Тип бумаги:</span>
+                        <span class="setting-value">Matte Photo Paper</span>
+                    </div>
+                    <div class="setting">
+                        <span class="setting-label">Ориентация:</span>
+                        <span class="setting-value">Альбомная</span>
+                    </div>
+                    <div class="printing-note">
+                        ✅ 6 готовых фото за одну печать
+                    </div>
+                </div>
+            </div>
+
+            <div class="printing-card tips-card">
+                <div class="printing-header">
+                    <h4>💡 Важные подсказки</h4>
+                    <div class="printing-badge">Советы</div>
+                </div>
+                <div class="printing-content">
+                    <div class="tip-item">
+                        <div class="tip-icon">①</div>
+                        <div class="tip-text">
+                            <strong>Не выбирайте "Обрезать"</strong>
+                            <span>Только "Подбор размера" или "На всю страницу"</span>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon">②</div>
+                        <div class="tip-text">
+                            <strong>Матовая бумага лучше</strong>
+                            <span>Без бликов, похоже на документы</span>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon">③</div>
+                        <div class="tip-text">
+                            <strong>Не меняйте масштаб</strong>
+                            <span>Фото уже точно размещены</span>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon">④</div>
+                        <div class="tip-text">
+                            <strong>Режьте по меткам "Г"</strong>
+                            <span>Угловые метки останутся на обрезках</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="printing-warning">
+            <div class="warning-icon">⚠️</div>
+            <div class="warning-content">
+                <strong>Избегайте этих ошибок при печати:</strong>
+                <ul>
+                    <li><strong>Не выбирайте глянцевую бумагу</strong> - будут блики на фото</li>
+                    <li><strong>Не включайте автообрезание</strong> - фото будет не того размера</li>
+                    <li><strong>Не ставьте масштаб меньше 100%</strong> - фото получится слишком маленьким</li>
+                    <li><strong>Не экономьте на бумаге</strong> - используйте фотобумагу хорошего качества</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Примеры фото -->
+    <div class="photo-guide">
+        <h3>📷 Как правильно сделать фото для документов</h3>
+
+        <div class="guide-intro">
+            <p>Чтобы фото приняли с первого раза, следуйте этим простым правилам:</p>
+        </div>
+
+        <div class="examples-section">
+            <div class="example-group">
+                <h4>✅ ПРАВИЛЬНО</h4>
+                <div class="example-images">
+                    <div class="example-card correct">
+                        <div class="example-visual correct-1"></div>
+                        <div class="example-content">
+                            <h5>Фон и освещение</h5>
+                            <ul>
+                                <li><strong>Фон:</strong> Светлый, однородный (белая стена)</li>
+                                <li><strong>Освещение:</strong> Равномерное, без теней</li>
+                                <li><strong>Камера:</strong> На уровне глаз</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="example-card correct">
+                        <div class="example-visual correct-2"></div>
+                        <div class="example-content">
+                            <h5>Положение и кадр</h5>
+                            <ul>
+                                <li><strong>Расстояние:</strong> 1.5-2 метра от камеры</li>
+                                <li><strong>Голова:</strong> Прямо, смотреть в объектив</li>
+                                <li><strong>Верх головы:</strong> Виден полностью</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="example-group">
+                <h4>❌ НЕПРАВИЛЬНО</h4>
+                <div class="example-images">
+                    <div class="example-card wrong">
+                        <div class="example-visual wrong-1"></div>
+                        <div class="example-content">
+                            <h5>Распространенные ошибки</h5>
+                            <ul>
+                                <li><strong>Фон:</strong> Темный, с предметами, узорчатый</li>
+                                <li><strong>Освещение:</strong> Тени на лице, блики</li>
+                                <li><strong>Голова:</strong> Наклонена, обрезана</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="example-card wrong">
+                        <div class="example-visual wrong-2"></div>
+                        <div class="example-content">
+                            <h5>Технические ошибки</h5>
+                            <ul>
+                                <li><strong>Расстояние:</strong> Слишком близко/далеко</li>
+                                <li><strong>Кадрирование:</strong> Лицо слишком маленькое</li>
+                                <li><strong>Выражение:</strong> Улыбка, рот открыт</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-tips">
+            <h4>⚡ Быстрые советы для съемки на телефон:</h4>
+            <div class="tips-grid">
+                <div class="tip">
+                    <div class="tip-number">1</div>
+                    <p><strong>Встаньте у светлой стены</strong><br>на расстоянии 1.5 метра</p>
+                </div>
+                <div class="tip">
+                    <div class="tip-number">2</div>
+                    <p><strong>Попросите сфотографировать</strong><br>камеру держать на уровне ваших глаз</p>
+                </div>
+                <div class="tip">
+                    <div class="tip-number">3</div>
+                    <p><strong>В кадре должно быть видно:</strong><br>плечи + голова + 10-15% сверху</p>
+                </div>
+                <div class="tip">
+                    <div class="tip-number">4</div>
+                    <p><strong>Сделайте 3-4 фото</strong><br>выберите самое удачное</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="measurement-guide">
+            <h4>📏 Что должно быть видно в кадре:</h4>
+            <div class="measurement-visual">
+                <div class="measurement-diagram"></div>
+                <div class="measurement-list">
+                    <div class="measurement-item">
+                        <span class="measurement-label">Верх головы</span>
+                        <span class="measurement-value">10-15 мм от края фото</span>
+                    </div>
+                    <div class="measurement-item">
+                        <span class="measurement-label">Высота лица</span>
+                        <span class="measurement-value">70-80% высоты фото</span>
+                    </div>
+                    <div class="measurement-item">
+                        <span class="measurement-label">Плечи</span>
+                        <span class="measurement-value">Видны полностью</span>
+                    </div>
+                    <div class="measurement-item">
+                        <span class="measurement-label">Расстояние до камеры</span>
+                        <span class="measurement-value">1.5-2 метра</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
